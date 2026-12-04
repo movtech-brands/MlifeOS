@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111A91" />
+  <title>MLifeOS V4 | Your Life, Organised</title>
+  <style>
+    :root {
+      --royal:#111A91; --ocean:#2676B6; --deep:#063D65; --ink:#14213d;
+      --muted:#68758b; --line:#e5eaf2; --surface:#ffffff; --page:#f4f7fc;
+      --success:#147d52; --danger:#b42318; --shadow:0 18px 50px rgba(17,26,145,.12);
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      color:var(--ink); background:var(--page); }
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+    .topbar { height:72px; padding:0 5%; display:flex; align-items:center; justify-content:space-between;
+      background:#fff; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--royal); font-weight:850; font-size:21px; letter-spacing:-.6px; }
+    .brand-mark { width:39px; height:39px; border-radius:12px; display:grid; place-items:center; color:#fff;
+      background:linear-gradient(145deg,#2676B6,#111A91 68%,#063D65); font-weight:900; box-shadow:0 6px 16px #111a9130; }
+    .top-note { color:var(--muted); font-size:13px; }
+    .page { width:min(1120px,92%); margin:42px auto; }
+    .auth-layout { display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:stretch; }
+    .hero { border-radius:28px; padding:clamp(30px,5vw,58px); color:#fff; min-height:560px; overflow:hidden;
+      background:radial-gradient(circle at 90% 15%,#4aa4e6 0,transparent 28%),
+      linear-gradient(145deg,#111A91 0%,#173d9e 45%,#063D65 100%); box-shadow:var(--shadow);
+      display:flex; flex-direction:column; justify-content:space-between; }
+    .eyebrow { display:inline-flex; width:max-content; padding:8px 12px; border:1px solid #ffffff55;
+      border-radius:30px; background:#ffffff12; font-size:12px; letter-spacing:.7px; text-transform:uppercase; }
+    .hero h1 { font-size:clamp(38px,5vw,59px); line-height:1.04; letter-spacing:-2px; margin:26px 0 18px; }
+    .hero p { max-width:430px; color:#e0eaff; font-size:16px; line-height:1.75; margin:0; }
+    .hero-foot { color:#d4e5ff; font-size:13px; }
+    .features { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:32px; }
+    .feature { border:1px solid #ffffff35; border-radius:15px; padding:14px; background:#ffffff10; font-size:13px; }
+    .feature b { display:block; font-size:14px; margin-bottom:5px; }
+    .auth-card { background:#fff; border:1px solid var(--line); border-radius:28px; padding:clamp(24px,4vw,42px);
+      box-shadow:0 12px 40px rgba(20,33,61,.06); }
+    .auth-card h2 { margin:0 0 8px; font-size:27px; letter-spacing:-.7px; }
+    .sub { color:var(--muted); margin:0 0 26px; line-height:1.55; font-size:14px; }
+    .tabs { display:grid; grid-template-columns:1fr 1fr; padding:5px; background:#f0f3fa; border-radius:12px; margin-bottom:24px; }
+    .tab { border:0; background:transparent; color:#66728a; padding:11px; border-radius:9px; font-weight:700; }
+    .tab.active { color:var(--royal); background:#fff; box-shadow:0 2px 8px #14213d12; }
+    .field { margin:0 0 16px; }
+    label { display:block; font-size:13px; font-weight:700; margin-bottom:8px; color:#34415a; }
+    input { width:100%; border:1px solid #dce3ef; border-radius:11px; padding:13px 14px; outline:none; background:#fff; color:var(--ink); }
+    input:focus { border-color:var(--ocean); box-shadow:0 0 0 3px #2676b61b; }
+    .primary { width:100%; border:0; color:#fff; border-radius:11px; padding:14px 16px; font-weight:800;
+      background:linear-gradient(100deg,var(--royal),var(--ocean)); box-shadow:0 8px 18px #111a9125; margin-top:5px; }
+    .primary:disabled { opacity:.65; cursor:wait; }
+    .message { display:none; padding:12px 13px; border-radius:10px; margin:0 0 16px; font-size:13px; line-height:1.5; }
+    .message.show { display:block; }
+    .message.error { color:var(--danger); background:#fff1f0; border:1px solid #ffd6d2; }
+    .message.success { color:var(--success); background:#eaf8f1; border:1px solid #c8edda; }
+    .fine { color:var(--muted); font-size:12px; line-height:1.6; margin:18px 0 0; text-align:center; }
+    .hidden { display:none !important; }
+    .dashboard { min-height:calc(100vh - 72px); }
+    .dash-head { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:28px; }
+    .dash-head h1 { margin:0 0 7px; font-size:clamp(27px,4vw,38px); letter-spacing:-1px; }
+    .dash-head p { margin:0; color:var(--muted); }
+    .secondary { border:1px solid var(--line); border-radius:10px; padding:10px 15px; background:#fff; color:var(--royal); font-weight:750; }
+    .welcome { border-radius:22px; padding:30px; color:#fff; background:linear-gradient(110deg,#111A91,#2676B6 70%,#063D65); box-shadow:var(--shadow); }
+    .welcome small { color:#d9e8ff; text-transform:uppercase; letter-spacing:1px; }
+    .welcome h2 { font-size:30px; margin:10px 0 7px; }
+    .welcome p { color:#e5efff; margin:0; line-height:1.6; }
+    .section-title { margin:30px 0 15px; font-size:18px; }
+    .module-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+    .module { background:#fff; border:1px solid var(--line); border-radius:17px; padding:20px; min-height:145px; }
+    .module-icon { width:39px; height:39px; border-radius:12px; display:grid; place-items:center; background:#eef2ff; color:var(--royal); font-size:19px; }
+    .module h3 { font-size:15px; margin:14px 0 6px; }
+    .module p { font-size:12px; color:var(--muted); margin:0; line-height:1.5; }
+    .admin-tag { display:inline-block; margin-top:12px; padding:6px 10px; background:#eaf2ff; color:var(--royal); border-radius:30px; font-size:11px; font-weight:800; }
+    footer { text-align:center; color:#8994a8; font-size:12px; padding:28px 12px; }
+    @media(max-width:800px) {
+      .page { margin:24px auto; }
+      .auth-layout { grid-template-columns:1fr; gap:18px; }
+      .hero { min-height:auto; padding:30px; }
+      .hero h1 { font-size:42px; }
+      .hero-foot { margin-top:28px; }
+      .module-grid { grid-template-columns:repeat(2,1fr); }
+    }
+    @media(max-width:480px) {
+      .topbar { height:64px; padding:0 4%; }
+      .top-note { display:none; }
+      .page { width:92%; margin:18px auto; }
+      .hero { border-radius:20px; padding:25px; }
+      .hero h1 { font-size:37px; }
+      .features { gap:8px; }
+      .feature { padding:11px; }
+      .auth-card { border-radius:20px; padding:23px 19px; }
+      .module-grid { grid-template-columns:1fr 1fr; gap:10px; }
+      .module { padding:15px; min-height:140px; }
+      .dash-head { align-items:flex-start; }
+      .welcome { padding:24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">M</div><span>MLifeOS <small style="font-size:10px;color:#2676B6">V4</small></span></div>
+    <div class="top-note">Your life. Organised. Your goals. Within reach.</div>
+  </header>
+
+  <main id="authPage" class="page">
+    <div class="auth-layout">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">Personal life management</span>
+          <h1>Take control<br>of your life.</h1>
+          <p>One personal space to organise your plans, finances, goals, routines and important moments. Make every day count with MLifeOS.</p>
+          <div class="features">
+            <div class="feature"><b>◎ Your finances</b>Plan, track and save</div>
+            <div class="feature"><b>▦ Your schedule</b>Stay on top of tasks</div>
+            <div class="feature"><b>◇ Your goals</b>Turn plans into progress</div>
+            <div class="feature"><b>✧ Your space</b>Private to your account</div>
+          </div>
+        </div>
+        <div class="hero-foot">A smarter way to manage your everyday life.</div>
+      </section>
+
+      <section class="auth-card">
+        <h2 id="formTitle">Welcome back</h2>
+        <p class="sub" id="formSubtitle">Sign in to continue to your personal workspace.</p>
+        <div class="tabs">
+          <button class="tab active" id="loginTab" type="button">Log in</button>
+          <button class="tab" id="registerTab" type="button">Create account</button>
+        </div>
+        <div id="authMessage" class="message" role="status" aria-live="polite"></div>
+        <form id="authForm">
+          <div class="field hidden" id="nameField">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" autocomplete="name" placeholder="Enter your full name" />
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8" />
+          </div>
+          <div class="field hidden" id="confirmField">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again" />
+          </div>
+          <button class="primary" id="submitButton" type="submit">Log in securely</button>
+        </form>
+        <p class="fine">Your personal information is protected by account-based access controls.</p>
+      </section>
+    </div>
+  </main>
+
+  <main id="dashboardPage" class="page dashboard hidden">
+    <div class="dash-head">
+      <div><h1 id="dashGreeting">Your dashboard</h1><p>Your personal space starts here.</p></div>
+      <button class="secondary" id="logoutButton" type="button">Log out</button>
+    </div>
+    <section class="welcome">
+      <small id="accountLabel">Personal workspace</small>
+      <h2 id="welcomeName">Welcome to MLifeOS</h2>
+      <p>Your space is ready. Start organising the things that matter to you.</p>
+      <span id="adminTag" class="admin-tag hidden">Administrator account</span>
+    </section>
+    <h2 class="section-title">Your life management tools</h2>
+    <div class="module-grid">
+      <article class="module"><div class="module-icon">▤</div><h3>My Finances</h3><p>Track income, expenses and budgets.</p></article>
+      <article class="module"><div class="module-icon">◈</div><h3>Savings & Goals</h3><p>Plan targets and monitor progress.</p></article>
+      <article class="module"><div class="module-icon">✓</div><h3>Tasks & Activities</h3><p>Organise priorities and daily tasks.</p></article>
+      <article class="module"><div class="module-icon">▦</div><h3>Calendar</h3><p>Keep important dates in view.</p></article>
+      <article class="module"><div class="module-icon">✧</div><h3>Habits</h3><p>Build routines that move you forward.</p></article>
+      <article class="module"><div class="module-icon">▧</div><h3>Notes & Documents</h3><p>Keep useful information in one place.</p></article>
+    </div>
+    <footer>MLifeOS V4 · Your life, organised.</footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // MLifeOS V4 Supabase connection
+    const SUPABASE_URL = "https://sfgpskgzihyjuwtwghot.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_GjxSpxz-VamYdm42oWbQRg_VNCL9SkT";
+
+    const authPage = document.getElementById("authPage");
+    const dashboardPage = document.getElementById("dashboardPage");
+    const authForm = document.getElementById("authForm");
+    const messageBox = document.getElementById("authMessage");
+    const loginTab = document.getElementById("loginTab");
+    const registerTab = document.getElementById("registerTab");
+    const nameField = document.getElementById("nameField");
+    const confirmField = document.getElementById("confirmField");
+    const formTitle = document.getElementById("formTitle");
+    const formSubtitle = document.getElementById("formSubtitle");
+    const submitButton = document.getElementById("submitButton");
+
+    let mode = "login";
+    let supabaseClient = null;
+
+    function showMessage(message, type = "error") {
+      messageBox.textContent = message;
+      messageBox.className = "message show " + type;
+    }
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "message";
+    }
+    function setMode(nextMode) {
+      mode = nextMode;
+      clearMessage();
+      const registering = mode === "register";
+      nameField.classList.toggle("hidden", !registering);
+      confirmField.classList.toggle("hidden", !registering);
+      document.getElementById("fullName").required = registering;
+      document.getElementById("confirmPassword").required = registering;
+      document.getElementById("password").autocomplete = registering ? "new-password" : "current-password";
+      loginTab.classList.toggle("active", !registering);
+      registerTab.classList.toggle("active", registering);
+      formTitle.textContent = registering ? "Create your account" : "Welcome back";
+      formSubtitle.textContent = registering
+        ? "Create your private MLifeOS workspace in a few simple steps."
+        : "Sign in to continue to your personal workspace.";
+      submitButton.textContent = registering ? "Create account" : "Log in securely";
+    }
+    loginTab.addEventListener("click", () => setMode("login"));
+    registerTab.addEventListener("click", () => setMode("register"));
+
+    function showAuth() {
+      dashboardPage.classList.add("hidden");
+      authPage.classList.remove("hidden");
+    }
+
+    async function showDashboard(user) {
+      const { data, error } = await supabaseClient
+        .from("profiles")
+        .select("full_name,email,role,account_status")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        showAuth();
+        showMessage("We couldn't load your profile. Please try signing in again.");
+        return;
+      }
+      if (!data) {
+        showAuth();
+        showMessage("Your account profile is not ready yet. Please sign out and try again.");
+        return;
+      }
+      if (data.account_status !== "active") {
+        await supabaseClient.auth.signOut();
+        showAuth();
+        showMessage("This account is currently suspended. Please contact the MLifeOS administrator.");
+        return;
+      }
+
+      const name = data.full_name || user.email || "there";
+      document.getElementById("dashGreeting").textContent = "Hello, " + name.split(" ")[0];
+      document.getElementById("welcomeName").textContent = "Welcome, " + name;
+      document.getElementById("adminTag").classList.toggle("hidden", data.role !== "admin");
+      document.getElementById("accountLabel").textContent = data.role === "admin" ? "Administrator workspace" : "Your personal workspace";
+      authPage.classList.add("hidden");
+      dashboardPage.classList.remove("hidden");
+    }
+
+    async function initialise() {
+      if (!window.supabase || !window.supabase.createClient) {
+        showMessage("The authentication library could not load. Check your internet connection and refresh.");
+        return;
+      }
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) await showDashboard(session.user);
+
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT") showAuth();
+        if (event === "SIGNED_IN" && session?.user) {
+          setTimeout(() => showDashboard(session.user), 0);
+        }
+      });
+    }
+
+    authForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+      if (!supabaseClient) {
+        showMessage("The app is still connecting. Please wait a moment and try again.");
+        return;
+      }
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      submitButton.disabled = true;
+      submitButton.textContent = mode === "register" ? "Creating account..." : "Signing in...";
+
+      try {
+        if (mode === "register") {
+          const fullName = document.getElementById("fullName").value.trim();
+          const confirmPassword = document.getElementById("confirmPassword").value;
+          if (!fullName) throw new Error("Please enter your full name.");
+          if (password.length < 8) throw new Error("Your password must contain at least 8 characters.");
+          if (password !== confirmPassword) throw new Error("The passwords do not match.");
+
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } }
+          });
+          if (error) throw error;
+
+          if (data.session && data.user) {
+            showMessage("Your account has been created. Welcome to MLifeOS!", "success");
+            await showDashboard(data.user);
+          } else {
+            showMessage("Your account was created, but Supabase did not return a login session. Check that email confirmation is disabled in Supabase Authentication settings, then try signing in.", "error");
+            setMode("login");
+          }
+        } else {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (data.user) await showDashboard(data.user);
+        }
+      } catch (error) {
+        showMessage(error.message || "Something went wrong. Please try again.");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = mode === "register" ? "Create account" : "Log in securely";
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) showMessage(error.message);
+      else {
+        showAuth();
+        setMode("login");
+        showMessage("You have safely logged out.", "success");
+      }
+    });
+
+    initialise();
+  </script>
+</body>
+</html>
