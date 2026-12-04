@@ -1,0 +1,1858 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111A91">
+  <title>MLifeOS V4</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary:#111A91;
+      --blue:#2676B6;
+      --glow:#063D65;
+      --bg:#F4F7FC;
+      --surface:#FFFFFF;
+      --ink:#17233B;
+      --muted:#718096;
+      --border:#E2E8F0;
+      --input:#FFFFFF;
+      --shadow:0 8px 28px rgba(20,35,70,.07);
+    }
+    [data-theme="dark"] {
+      --bg:#101827;
+      --surface:#182438;
+      --ink:#F1F5F9;
+      --muted:#A0AEC0;
+      --border:#34445B;
+      --input:#111D30;
+      --shadow:0 8px 28px rgba(0,0,0,.2);
+    }
+    * {box-sizing:border-box}
+    body {
+      margin:0;
+      font-family:Inter,Arial,sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    button,input,select,textarea {font:inherit}
+    button {cursor:pointer}
+    .hidden {display:none!important}
+    .muted {color:var(--muted)}
+    .small {font-size:12px}
+    .primary-btn {
+      background:var(--primary);
+      color:#fff;
+      border:0;
+      border-radius:9px;
+      padding:11px 17px;
+      font-weight:700;
+    }
+    .primary-btn:hover {opacity:.9}
+    .secondary-btn {
+      background:var(--surface);
+      color:var(--ink);
+      border:1px solid var(--border);
+      border-radius:9px;
+      padding:10px 14px;
+    }
+    .danger-btn {
+      background:#FEE2E2;
+      color:#B91C1C;
+      border:0;
+      border-radius:8px;
+      padding:8px 11px;
+    }
+    .icon-btn {
+      border:1px solid var(--border);
+      background:var(--surface);
+      color:var(--ink);
+      border-radius:9px;
+      padding:9px 11px;
+    }
+    input,select,textarea {
+      width:100%;
+      padding:11px 12px;
+      background:var(--input);
+      border:1px solid var(--border);
+      border-radius:9px;
+      color:var(--ink);
+      outline:none;
+    }
+    input:focus,select:focus,textarea:focus {
+      border-color:var(--blue);
+      box-shadow:0 0 0 3px rgba(38,118,182,.12);
+    }
+    textarea {min-height:95px;resize:vertical}
+    label {
+      display:block;
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:7px;
+    }
+    .field {margin-bottom:15px}
+    .auth-wrap {
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      position:relative;
+    }
+    .theme-top {
+      position:absolute;
+      right:20px;
+      top:20px;
+    }
+    .auth-card {
+      width:100%;
+      max-width:410px;
+      padding:34px;
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow:var(--shadow);
+    }
+    .auth-logo {
+      display:block;
+      width:105px;
+      height:105px;
+      object-fit:contain;
+      margin:0 auto 17px;
+      border-radius:15px;
+    }
+    .auth-card h1 {text-align:center;margin:0 0 7px;font-size:25px}
+    .auth-card .sub {text-align:center;color:var(--muted);margin:0 0 25px;font-size:14px}
+    .auth-card .primary-btn {width:100%;padding:13px}
+    .auth-switch {text-align:center;font-size:13px;margin-top:20px;color:var(--muted)}
+    .auth-switch a {color:var(--blue);font-weight:700;text-decoration:none}
+    .message {font-size:13px;margin-top:13px;line-height:1.5}
+    .error {color:#DC2626}
+    .success {color:#16A34A}
+
+    /* Application layout */
+    #appShell {min-height:100vh}
+    .sidebar {
+      position:fixed;
+      top:0;bottom:0;left:0;
+      width:250px;
+      background:linear-gradient(165deg,#111A91,#063D65);
+      color:#fff;
+      padding:22px 15px;
+      overflow-y:auto;
+      z-index:30;
+      transition:transform .25s;
+    }
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:11px;
+      padding:2px 9px 24px;
+      border-bottom:1px solid rgba(255,255,255,.15);
+      margin-bottom:18px;
+    }
+    .brand img {
+      width:43px;height:43px;object-fit:contain;
+      background:#fff;border-radius:9px;
+    }
+    .brand strong {font-size:18px;display:block}
+    .brand small {color:#CBD5FF;font-size:11px}
+    .nav-label {
+      color:#AFC5F5;
+      font-size:10px;
+      font-weight:800;
+      letter-spacing:1.5px;
+      padding:14px 11px 7px;
+    }
+    .nav-btn {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      width:100%;
+      padding:11px 12px;
+      margin:3px 0;
+      border:0;
+      border-radius:9px;
+      background:transparent;
+      color:#E7EDFF;
+      text-align:left;
+      font-size:13px;
+    }
+    .nav-btn:hover,.nav-btn.active {background:rgba(255,255,255,.16);color:#fff}
+    .nav-icon {width:20px;text-align:center;font-size:16px}
+    .sidebar-bottom {
+      border-top:1px solid rgba(255,255,255,.15);
+      margin-top:20px;padding-top:15px;
+    }
+    .main {
+      margin-left:250px;
+      min-height:100vh;
+    }
+    .topbar {
+      position:sticky;top:0;z-index:20;
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+      min-height:70px;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 27px;
+    }
+    .top-left {display:flex;align-items:center;gap:13px}
+    .topbar h2 {font-size:18px;margin:0}
+    .topbar p {font-size:12px;color:var(--muted);margin:4px 0 0}
+    .top-actions {display:flex;align-items:center;gap:9px}
+    .user-chip {
+      background:var(--bg);
+      border:1px solid var(--border);
+      padding:8px 12px;border-radius:20px;
+      font-size:12px;max-width:170px;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .content {padding:27px;max-width:1500px;margin:auto}
+    .page-heading {
+      display:flex;align-items:center;justify-content:space-between;
+      gap:15px;flex-wrap:wrap;margin-bottom:22px;
+    }
+    .page-heading h1 {font-size:24px;margin:0 0 5px}
+    .page-heading p {color:var(--muted);font-size:13px;margin:0}
+    .stats-grid {
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:15px;margin-bottom:22px;
+    }
+    .stat-card,.panel,.module-card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:13px;
+      box-shadow:var(--shadow);
+    }
+    .stat-card {padding:18px}
+    .stat-card .stat-label {color:var(--muted);font-size:12px}
+    .stat-card .stat-value {font-size:25px;font-weight:800;margin-top:9px;overflow-wrap:anywhere}
+    .stat-card .stat-icon {font-size:20px;float:right}
+    .dashboard-grid {display:grid;grid-template-columns:1.2fr .8fr;gap:17px}
+    .panel {padding:19px;margin-bottom:17px;min-width:0}
+    .panel h3 {font-size:15px;margin:0 0 15px}
+    .quick-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+    .quick-item {
+      border:1px solid var(--border);background:var(--bg);
+      color:var(--ink);padding:15px 10px;border-radius:10px;
+      text-align:center;font-size:12px;font-weight:700;
+    }
+    .quick-item span {display:block;font-size:22px;margin-bottom:8px}
+    .activity-item {
+      padding:11px 0;border-bottom:1px solid var(--border);
+      font-size:13px;display:flex;justify-content:space-between;gap:10px;
+    }
+    .activity-item:last-child {border-bottom:0}
+    .table-wrap {overflow-x:auto}
+    table {width:100%;border-collapse:collapse;min-width:600px}
+    th,td {
+      padding:12px 10px;text-align:left;
+      border-bottom:1px solid var(--border);
+      font-size:12px;vertical-align:middle;
+    }
+    th {color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+    td .action-group {display:flex;gap:6px}
+    .empty {
+      padding:30px 15px;text-align:center;color:var(--muted);
+      font-size:13px;
+    }
+    .status-pill {
+      display:inline-block;padding:5px 9px;border-radius:20px;
+      background:var(--bg);font-size:11px;
+    }
+    .modal-backdrop {
+      position:fixed;inset:0;background:rgba(4,12,30,.62);
+      display:flex;align-items:center;justify-content:center;
+      padding:15px;z-index:100;
+    }
+    .modal {
+      width:100%;max-width:570px;max-height:90vh;overflow:auto;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:15px;padding:23px;
+    }
+    .modal-head {display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .modal-head h3 {margin:0;font-size:18px}
+    .form-grid {display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+    .span-2 {grid-column:span 2}
+    .modal-actions {display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+    .profile-card {max-width:650px}
+    .profile-row {padding:14px 0;border-bottom:1px solid var(--border)}
+    .profile-row:last-child {border:0}
+    .mobile-overlay {display:none}
+    .loading {padding:35px;text-align:center;color:var(--muted)}
+    .notice {
+      background:rgba(38,118,182,.1);border:1px solid rgba(38,118,182,.25);
+      padding:12px;border-radius:9px;font-size:12px;line-height:1.5;margin-bottom:15px;
+    }
+    .budget-summary-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}
+    .budget-summary {background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:15px}
+    .budget-summary span {display:block;color:var(--muted);font-size:11px}
+    .budget-summary strong {display:block;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+    .budget-status {display:inline-flex;align-items:center;border-radius:20px;padding:5px 9px;font-size:11px;text-transform:capitalize;background:rgba(38,118,182,.12);color:var(--blue)}
+    .budget-status.bought {background:rgba(22,163,106,.13);color:#15945f}
+    .budget-action {display:flex;gap:6px;flex-wrap:wrap}
+    .budget-action button {white-space:nowrap}
+    @media(max-width:720px){.budget-summary-grid{grid-template-columns:1fr}.budget-summary strong{font-size:17px}}
+
+    /* Dashboard doughnut charts */
+    .charts-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .chart-card {
+      position:relative;min-width:0;padding:15px;border:1px solid var(--border);
+      border-radius:12px;background:var(--bg);cursor:pointer;transition:transform .18s,border-color .18s;
+    }
+    .chart-card:hover {transform:translateY(-2px);border-color:var(--blue)}
+    .chart-card-head {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .chart-card-head strong {font-size:13px}
+    .chart-expand {border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:7px;padding:4px 8px;font-size:12px}
+    .chart-wrap {height:190px;max-width:260px;margin:0 auto;position:relative}
+    .chart-wrap canvas {position:relative;z-index:1}
+    .chart-center {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:35px;z-index:2}
+    .chart-center strong {font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+    .chart-center span {font-size:10px;color:var(--muted);margin-top:5px}
+    .chart-legend {display:flex;flex-wrap:wrap;justify-content:center;gap:8px 13px;margin-top:8px}
+    .chart-legend-item {display:flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}
+    .chart-dot {width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+    .goal-chart-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .goal-chart-card .chart-wrap {height:155px;max-width:220px}
+    .goal-chart-card .chart-center strong {font-size:19px}
+    .goal-chart-name {font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 8px}
+    .chart-empty {padding:20px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+    .chart-modal-backdrop {position:fixed;inset:0;background:rgba(3,9,25,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:300}
+    .chart-modal {width:min(760px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:20px;box-shadow:0 25px 80px rgba(0,0,0,.35)}
+    .chart-modal-head {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .chart-modal-head h3 {font-size:17px;margin:0}
+    .chart-modal .chart-wrap {height:min(58vh,440px);max-width:520px}
+    .chart-modal .chart-center strong {font-size:clamp(20px,4vw,30px)}
+    .chart-modal .chart-center span {font-size:12px}
+    .chart-modal .chart-legend {gap:10px 18px;margin-top:15px}
+    .chart-modal .chart-legend-item {font-size:12px}
+    @media(max-width:720px) {
+      .charts-grid,.goal-chart-grid {grid-template-columns:1fr}
+      .chart-wrap {height:205px}
+      .goal-chart-card .chart-wrap {height:175px}
+      .chart-modal {padding:15px}
+      .chart-modal .chart-wrap {height: min(52vh,360px)}
+    }
+
+    @media(max-width:1000px) {
+      .stats-grid {grid-template-columns:repeat(2,1fr)}
+      .dashboard-grid {grid-template-columns:1fr}
+    }
+    @media(max-width:720px) {
+      .sidebar {transform:translateX(-100%);width:270px}
+      .sidebar.open {transform:translateX(0)}
+      .main {margin-left:0}
+      .mobile-overlay.show {
+        display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;
+      }
+      .topbar {padding:11px 14px}
+      .content {padding:18px 13px}
+      .topbar h2 {font-size:16px}
+      .user-chip {display:none}
+      .stats-grid {gap:10px}
+      .stat-card {padding:14px}
+      .stat-card .stat-value {font-size:21px}
+      .quick-grid {grid-template-columns:repeat(2,1fr)}
+      .form-grid {grid-template-columns:1fr}
+      .span-2 {grid-column:span 1}
+      .auth-card {padding:26px 21px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <section id="loginView" class="auth-wrap">
+    <button class="icon-btn theme-top" onclick="toggleTheme()" title="Change theme">☾ / ☀</button>
+    <div class="auth-card">
+      <img class="auth-logo" src="assets/images/mlifeos-logo.jpg" alt="MLifeOS"
+           onerror="this.style.display='none'">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to your MLifeOS account</p>
+      <form id="loginForm">
+        <div class="field">
+          <label>Email address</label>
+          <input id="loginEmail" type="email" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password">
+        </div>
+        <button class="primary-btn" type="submit" id="loginButton">Log in</button>
+        <div id="loginMessage" class="message"></div>
+      </form>
+      <div class="auth-switch">
+        Don't have an account? <a href="#" onclick="showRegister();return false">Create account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRATION -->
+  <section id="registerView" class="auth-wrap hidden">
+    <button class="icon-btn theme-top" onclick="toggleTheme()" title="Change theme">☾ / ☀</button>
+    <div class="auth-card">
+      <img class="auth-logo" src="assets/images/mlifeos-logo.jpg" alt="MLifeOS"
+           onerror="this.style.display='none'">
+      <h1>Create account</h1>
+      <p class="sub">Start managing your life in one place</p>
+      <form id="registerForm">
+        <div class="field">
+          <label>Full name</label>
+          <input id="registerName" type="text" required autocomplete="name">
+        </div>
+        <div class="field">
+          <label>Email address</label>
+          <input id="registerEmail" type="email" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="registerPassword" type="password" minlength="6" required autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label>Confirm password</label>
+          <input id="registerConfirm" type="password" minlength="6" required autocomplete="new-password">
+        </div>
+        <button class="primary-btn" type="submit" id="registerButton">Create account</button>
+        <div id="registerMessage" class="message"></div>
+      </form>
+      <div class="auth-switch">
+        Already have an account? <a href="#" onclick="showLogin();return false">Log in</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION -->
+  <section id="appShell" class="hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="assets/images/mlifeos-logo.jpg" alt="MLifeOS"
+             onerror="this.style.display='none'">
+        <div><strong>MLifeOS</strong><small>Life Management System</small></div>
+      </div>
+
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+
+      <div class="nav-label">PERSONAL MANAGEMENT</div>
+      <button class="nav-btn" data-page="finances"><span class="nav-icon">▤</span>My Finances</button>
+      <button class="nav-btn" data-page="budget"><span class="nav-icon">🛒</span>Budget</button>
+      <button class="nav-btn" data-page="savings"><span class="nav-icon">◉</span>Savings</button>
+      <button class="nav-btn" data-page="debts"><span class="nav-icon">⇄</span>Debts</button>
+      <button class="nav-btn" data-page="goals"><span class="nav-icon">◎</span>Personal Goals</button>
+      <button class="nav-btn" data-page="tasks"><span class="nav-icon">☑</span>Tasks</button>
+      <button class="nav-btn" data-page="calendar"><span class="nav-icon">▦</span>Calendar</button>
+      <button class="nav-btn" data-page="notes"><span class="nav-icon">▧</span>Notes</button>
+      <button class="nav-btn" data-page="documents"><span class="nav-icon">▤</span>Documents</button>
+
+      <div class="nav-label">ACCOUNT</div>
+      <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>My Profile</button>
+      <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+
+      <div class="sidebar-bottom">
+        <button class="nav-btn" onclick="logout()"><span class="nav-icon">↪</span>Log out</button>
+      </div>
+    </aside>
+
+    <div class="mobile-overlay" id="mobileOverlay" onclick="closeSidebar()"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="icon-btn" onclick="toggleSidebar()" aria-label="Open menu">☰</button>
+          <div>
+            <h2 id="topTitle">Dashboard</h2>
+            <p id="topSubtitle">Your personal overview</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="user-chip" id="userChip">My account</span>
+          <button class="icon-btn" onclick="toggleTheme()" title="Toggle light/dark mode">☾ / ☀</button>
+        </div>
+      </header>
+      <div class="content" id="pageContent">
+        <div class="loading">Loading your workspace...</div>
+      </div>
+    </main>
+  </section>
+
+
+  <!-- ENLARGED DASHBOARD CHART -->
+  <div id="chartModalBackdrop" class="chart-modal-backdrop hidden" onclick="handleChartBackdrop(event)">
+    <div class="chart-modal" role="dialog" aria-modal="true" aria-labelledby="chartModalTitle">
+      <div class="chart-modal-head">
+        <h3 id="chartModalTitle">Chart details</h3>
+        <button class="icon-btn" type="button" onclick="closeChartModal()" aria-label="Close chart">✕</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="expandedChart"></canvas>
+        <div class="chart-center"><strong id="expandedChartCenter">—</strong><span id="expandedChartCaption"></span></div>
+      </div>
+      <div id="expandedChartLegend" class="chart-legend"></div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Add record</h3>
+        <button class="icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <form id="recordForm">
+        <div id="modalFields"></div>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="primary-btn" id="modalSave">Save record</button>
+        </div>
+        <div id="modalMessage" class="message"></div>
+      </form>
+    </div>
+  </div>
+
+<script>
+/* -------------------------------------------------------
+   MLifeOS V4 - SUPABASE CONFIGURATION
+------------------------------------------------------- */
+const SUPABASE_URL = "https://sfgpskgzihyjuwtwghot.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GjxSpxz-VamYdm42oWbQRg_VNCL9SkT";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let currentPage = "dashboard";
+let currentRecords = [];
+let editingRecord = null;
+let currentTable = null;
+let currentFields = [];
+let currentTheme = "light";
+let dashboardChartInstances = {};
+let chartModalInstance = null;
+let dashboardChartData = {};
+
+const titles = {
+  dashboard:["Dashboard","Your personal overview"],
+  finances:["My Finances","Manage income and expenses"],
+  budget:["Budget","Plan purchases and record what you actually spend"],
+  savings:["Savings","Track your savings goals and contributions"],
+  debts:["Debts","Manage money borrowed and lent"],
+  goals:["Personal Goals","Plan and track your progress"],
+  tasks:["Tasks","Organise your daily responsibilities"],
+  calendar:["Calendar","Keep track of important events"],
+  notes:["Notes","Your personal notes and ideas"],
+  documents:["Documents","Your private document library"],
+  profile:["My Profile","Manage your personal information"],
+  settings:["Settings","Personalise your MLifeOS experience"]
+};
+
+const moduleConfig = {
+  finances: {
+    table:"finance_transactions",
+    singular:"transaction",
+    fields:[
+      {name:"title",label:"Transaction title",required:true},
+      {name:"transaction_type",label:"Type",type:"select",options:["income","expense"],required:true},
+      {name:"category",label:"Category"},
+      {name:"amount",label:"Amount (MWK)",type:"number",required:true,min:0.01},
+      {name:"transaction_date",label:"Date",type:"date",required:true},
+      {name:"notes",label:"Notes",type:"textarea"}
+    ],
+    columns:["title","transaction_type","category","amount","transaction_date"]
+  },
+  savings: {
+    table:"savings_goals",
+    singular:"savings goal",
+    fields:[
+      {name:"title",label:"Goal title",required:true},
+      {name:"description",label:"Description",type:"textarea"},
+      {name:"target_amount",label:"Target amount (MWK)",type:"number",required:true,min:0.01},
+      {name:"target_date",label:"Target date",type:"date"},
+      {name:"status",label:"Status",type:"select",options:["active","completed","paused"],required:true}
+    ],
+    columns:["title","target_amount","target_date","status"]
+  },
+  debts: {
+    table:"debts",
+    singular:"debt record",
+    fields:[
+      {name:"title",label:"Debt title",required:true},
+      {name:"creditor",label:"Person or institution"},
+      {name:"debt_type",label:"Type",type:"select",options:["borrowed","lent"],required:true},
+      {name:"original_amount",label:"Original amount (MWK)",type:"number",required:true,min:0.01},
+      {name:"interest_rate",label:"Interest rate (%)",type:"number",min:0},
+      {name:"due_date",label:"Due date",type:"date"},
+      {name:"status",label:"Status",type:"select",options:["active","paid","cancelled"],required:true},
+      {name:"notes",label:"Notes",type:"textarea"}
+    ],
+    columns:["title","creditor","debt_type","original_amount","due_date","status"]
+  },
+  goals: {
+    table:"personal_goals",
+    singular:"personal goal",
+    fields:[
+      {name:"title",label:"Goal title",required:true},
+      {name:"description",label:"Description",type:"textarea"},
+      {name:"category",label:"Category"},
+      {name:"start_date",label:"Start date",type:"date"},
+      {name:"target_date",label:"Target date",type:"date"},
+      {name:"status",label:"Status",type:"select",options:["not_started","in_progress","completed","paused"],required:true},
+      {name:"progress",label:"Progress (%)",type:"number",min:0,max:100,required:true}
+    ],
+    columns:["title","category","target_date","status","progress"]
+  },
+  tasks: {
+    table:"tasks",
+    singular:"task",
+    fields:[
+      {name:"title",label:"Task title",required:true},
+      {name:"description",label:"Description",type:"textarea"},
+      {name:"priority",label:"Priority",type:"select",options:["low","medium","high","urgent"],required:true},
+      {name:"status",label:"Status",type:"select",options:["pending","in_progress","completed","cancelled"],required:true},
+      {name:"due_date",label:"Due date",type:"date"},
+      {name:"reminder_at",label:"Reminder date and time",type:"datetime-local"}
+    ],
+    columns:["title","priority","status","due_date"]
+  },
+  calendar: {
+    table:"calendar_events",
+    singular:"calendar event",
+    fields:[
+      {name:"title",label:"Event title",required:true},
+      {name:"description",label:"Description",type:"textarea"},
+      {name:"location",label:"Location"},
+      {name:"starts_at",label:"Starts",type:"datetime-local",required:true},
+      {name:"ends_at",label:"Ends",type:"datetime-local"},
+      {name:"reminder_at",label:"Reminder",type:"datetime-local"},
+      {name:"all_day",label:"All-day event",type:"select",options:["false","true"],required:true}
+    ],
+    columns:["title","location","starts_at","ends_at"]
+  },
+  notes: {
+    table:"notes",
+    singular:"note",
+    fields:[
+      {name:"title",label:"Note title",required:true},
+      {name:"content",label:"Note content",type:"textarea",required:true},
+      {name:"category",label:"Category"},
+      {name:"is_pinned",label:"Pin this note",type:"select",options:["false","true"],required:true}
+    ],
+    columns:["title","category","is_pinned","created_at"]
+  }
+};
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  })[char]);
+}
+
+function formatMoney(value) {
+  return "MWK " + Number(value || 0).toLocaleString("en-US",{maximumFractionDigits:2});
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return escapeHtml(value);
+  return d.toLocaleDateString();
+}
+
+function displayValue(field,value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (["amount","target_amount","original_amount","budget_amount"].includes(field)) return formatMoney(value);
+  if (field === "progress") return Number(value) + "%";
+  if (field === "transaction_type" || field === "debt_type" || field === "status" || field === "priority") {
+    return String(value).replaceAll("_"," ");
+  }
+  if (field.endsWith("_date") || field === "created_at" || field.endsWith("_at")) return formatDate(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  return escapeHtml(value);
+}
+
+/* -------------------------------------------------------
+   THEMES
+------------------------------------------------------- */
+function applyTheme(theme) {
+  currentTheme = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme",currentTheme);
+  try { localStorage.setItem("mlifeos_theme",currentTheme); } catch(e) {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = currentTheme === "dark" ? "#101827" : "#111A91";
+}
+
+async function toggleTheme() {
+  const next = currentTheme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  if (currentUser) {
+    const {error} = await db.from("user_settings").upsert({
+      user_id:currentUser.id,theme:next
+    },{onConflict:"user_id"});
+    if (error) console.error("Theme preference could not be saved:",error.message);
+  }
+}
+
+async function loadTheme() {
+  let saved = "light";
+  try { saved = localStorage.getItem("mlifeos_theme") || "light"; } catch(e) {}
+  if (currentUser) {
+    const {data,error} = await db.from("user_settings")
+      .select("theme").eq("user_id",currentUser.id).maybeSingle();
+    if (!error && data?.theme) saved = data.theme;
+  }
+  applyTheme(saved);
+}
+
+/* -------------------------------------------------------
+   AUTHENTICATION
+------------------------------------------------------- */
+function showLogin() {
+  document.getElementById("registerView").classList.add("hidden");
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+
+function showRegister() {
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("registerView").classList.remove("hidden");
+}
+
+function setMessage(id,message,type="error") {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.className = "message " + type;
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button = document.getElementById("loginButton");
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  setMessage("loginMessage","");
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  button.disabled = false;
+  button.textContent = "Log in";
+  if (error) {
+    setMessage("loginMessage",error.message);
+    return;
+  }
+  await openDashboard(data.user);
+});
+
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const button = document.getElementById("registerButton");
+  const name = document.getElementById("registerName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+  const confirm = document.getElementById("registerConfirm").value;
+
+  if (password !== confirm) {
+    setMessage("registerMessage","The passwords do not match.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+  setMessage("registerMessage","");
+
+  const {data,error} = await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:name}}
+  });
+
+  button.disabled = false;
+  button.textContent = "Create account";
+
+  if (error) {
+    setMessage("registerMessage",error.message);
+    return;
+  }
+
+  if (data.session && data.user) {
+    await openDashboard(data.user);
+  } else {
+    setMessage("registerMessage",
+      "Your account was created. Please log in with your new account.",
+      "success");
+    showLogin();
+    document.getElementById("loginEmail").value = email;
+  }
+});
+
+async function openDashboard(user) {
+  currentUser = user;
+
+  const {data:profile,error} = await db.from("profiles")
+    .select("user_id,full_name,email,role,account_status")
+    .eq("user_id",user.id).maybeSingle();
+
+  if (error || !profile) {
+    alert("We could not load your account profile. Please contact support.");
+    await db.auth.signOut();
+    currentUser = null;
+    showLogin();
+    return;
+  }
+
+  if (profile.account_status !== "active") {
+    alert("Your account is currently suspended. Please contact the administrator.");
+    await db.auth.signOut();
+    currentUser = null;
+    showLogin();
+    return;
+  }
+
+  currentProfile = profile;
+  await loadTheme();
+
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("registerView").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("userChip").textContent = profile.full_name || profile.email;
+  await navigate("dashboard");
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  showLogin();
+}
+
+db.auth.onAuthStateChange(async(event,session)=>{
+  if (event === "SIGNED_IN" && session?.user && !currentUser) {
+    await openDashboard(session.user);
+  }
+});
+
+async function initialise() {
+  let saved = "light";
+  try { saved = localStorage.getItem("mlifeos_theme") || "light"; } catch(e) {}
+  applyTheme(saved);
+
+  const {data:{session}} = await db.auth.getSession();
+  if (session?.user) await openDashboard(session.user);
+  else showLogin();
+}
+
+/* -------------------------------------------------------
+   NAVIGATION
+------------------------------------------------------- */
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("mobileOverlay").classList.toggle("show");
+}
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("mobileOverlay").classList.remove("show");
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>navigate(button.dataset.page));
+});
+
+async function navigate(page) {
+  if (!currentUser) return;
+  currentPage = page;
+  closeChartModal();
+  closeSidebar();
+
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page === page);
+  });
+
+  document.getElementById("topTitle").textContent = titles[page]?.[0] || "MLifeOS";
+  document.getElementById("topSubtitle").textContent = titles[page]?.[1] || "";
+  document.getElementById("pageContent").innerHTML = '<div class="loading">Loading...</div>';
+
+  if (page === "dashboard") return renderDashboard();
+  if (page === "budget") return renderBudget();
+  if (page === "documents") return renderDocuments();
+  if (page === "profile") return renderProfile();
+  if (page === "settings") return renderSettings();
+  return renderModule(page);
+}
+
+/* -------------------------------------------------------
+   DASHBOARD
+------------------------------------------------------- */
+async function getRows(table,columns="*") {
+  const {data,error} = await db.from(table).select(columns).eq("user_id",currentUser.id);
+  if (error) throw error;
+  return data || [];
+}
+
+async function renderDashboard() {
+  const root = document.getElementById("pageContent");
+  try {
+    const [transactions,savings,debts,tasks,goals,settingsResult] = await Promise.all([
+      getRows("finance_transactions"),
+      getRows("savings_contributions"),
+      getRows("debts"),
+      getRows("tasks"),
+      getRows("personal_goals"),
+      db.from("user_settings").select("*").eq("user_id",currentUser.id).maybeSingle()
+    ]);
+    if (settingsResult.error) throw settingsResult.error;
+
+    const income = transactions.filter(x=>x.transaction_type==="income")
+      .reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const expenses = transactions.filter(x=>x.transaction_type==="expense")
+      .reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const savingsTotal = savings.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const savingsTarget = Number(settingsResult.data?.savings_target_amount||0);
+    const outstanding = debts.filter(x=>x.status==="active")
+      .reduce((sum,x)=>sum+Number(x.original_amount||0),0);
+    const pendingTasks = tasks.filter(x=>x.status==="pending" || x.status==="in_progress").length;
+    const completedGoals = goals.filter(x=>x.status==="completed").length;
+
+    const recent = [
+      ...transactions.map(x=>({label:x.title,detail:x.transaction_type==="income"?"Income":"Expense",date:x.transaction_date})),
+      ...tasks.map(x=>({label:x.title,detail:"Task · "+x.status,date:x.created_at}))
+    ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,6);
+
+    const goalCards = goals.length ? goals.map((goal,index)=>{
+      const percent = goal.status === "completed" ? 100 : Math.max(0,Math.min(100,Number(goal.progress||0)));
+      const chartId = "goal-" + String(goal.id).replace(/[^a-zA-Z0-9_-]/g,"");
+      dashboardChartData[chartId] = {
+        title:goal.title || "Personal goal",
+        values:[percent,100-percent],
+        labels:["Completed","Remaining"],
+        colors:["#2676B6",currentTheme==="dark"?"#34445B":"#E2E8F0"],
+        centerValue:percent.toFixed(0)+"%",
+        centerLabel:"completed",
+        format:"percent"
+      };
+      return `<div class="chart-card goal-chart-card" onclick="openChartModal('${chartId}')">
+        <div class="chart-card-head"><strong>Personal goal</strong><button class="chart-expand" type="button" onclick="event.stopPropagation();openChartModal('${chartId}')" aria-label="Enlarge chart">⤢</button></div>
+        <div class="goal-chart-name" title="${escapeHtml(goal.title)}">${escapeHtml(goal.title||"Untitled goal")}</div>
+        <div class="chart-wrap"><canvas id="chart-${chartId}"></canvas><div class="chart-center"><strong>${percent.toFixed(0)}%</strong><span>completed</span></div></div>
+        <div class="chart-legend"><span class="chart-legend-item"><i class="chart-dot" style="background:#2676B6"></i>Completed</span><span class="chart-legend-item"><i class="chart-dot" style="background:${currentTheme==="dark"?"#34445B":"#E2E8F0"}"></i>Remaining</span></div>
+      </div>`;
+    }).join("") : '<div class="chart-empty">You have not created any personal goals yet. Add a goal to see your progress here.</div>';
+
+    const savingsRemaining = savingsTarget > savingsTotal ? savingsTarget-savingsTotal : 0;
+    const savingsChartValues = savingsTarget > 0
+      ? [Math.min(savingsTotal,savingsTarget),savingsRemaining]
+      : [0,1];
+    dashboardChartData["savings-target"] = {
+      title:"Savings target",
+      values:savingsChartValues,
+      labels:savingsTarget>0?["Saved","Remaining"]:["Target not set"],
+      colors:savingsTarget>0?["#2676B6",currentTheme==="dark"?"#34445B":"#E2E8F0"]:[currentTheme==="dark"?"#34445B":"#E2E8F0"],
+      centerValue:savingsTarget>0?Math.round((savingsTotal/savingsTarget)*100)+"%":"Set target",
+      centerLabel:savingsTarget>0?"of target":"in Settings",
+      format:"money"
+    };
+
+    dashboardChartData["savings-expenses"] = {
+      title:"Savings vs expenditure",
+      values:[savingsTotal,expenses],
+      labels:["Actual savings contributions","Recorded expenditure"],
+      colors:["#2676B6","#16A36A"],
+      centerValue:formatMoney(savingsTotal+expenses),
+      centerLabel:"combined total",
+      format:"money"
+    };
+
+    // Destroy charts from the previous dashboard render before replacing their canvases.
+    Object.values(dashboardChartInstances).forEach(chart=>{try{chart.destroy()}catch(e){}});
+    dashboardChartInstances = {};
+
+    root.innerHTML = `
+      <div class="page-heading">
+        <div>
+          <h1>Welcome, ${escapeHtml(currentProfile?.full_name?.split(" ")[0] || "there")}!</h1>
+          <p>Here is an overview of your personal life management workspace.</p>
+        </div>
+        <span class="status-pill">${new Date().toLocaleDateString()}</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-icon">↗</span><div class="stat-label">Total income</div><div class="stat-value">${formatMoney(income)}</div></div>
+        <div class="stat-card"><span class="stat-icon">↘</span><div class="stat-label">Total expenses</div><div class="stat-value">${formatMoney(expenses)}</div></div>
+        <div class="stat-card"><span class="stat-icon">◉</span><div class="stat-label">Savings contributions</div><div class="stat-value">${formatMoney(savingsTotal)}</div></div>
+        <div class="stat-card"><span class="stat-icon">☑</span><div class="stat-label">Pending tasks</div><div class="stat-value">${pendingTasks}</div></div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div>
+          <div class="panel">
+            <h3>Financial insights</h3>
+            <div class="charts-grid">
+              <div class="chart-card" onclick="openChartModal('savings-expenses')">
+                <div class="chart-card-head"><strong>Savings vs expenditure</strong><button class="chart-expand" type="button" onclick="event.stopPropagation();openChartModal('savings-expenses')" aria-label="Enlarge chart">⤢</button></div>
+                <div class="chart-wrap"><canvas id="chart-savings-expenses"></canvas><div class="chart-center"><strong>${formatMoney(savingsTotal+expenses)}</strong><span>combined total</span></div></div>
+                <div class="chart-legend"><span class="chart-legend-item"><i class="chart-dot" style="background:#2676B6"></i>Savings</span><span class="chart-legend-item"><i class="chart-dot" style="background:#16A36A"></i>Expenditure</span></div>
+              </div>
+              <div class="chart-card" onclick="openChartModal('savings-target')">
+                <div class="chart-card-head"><strong>Savings target</strong><button class="chart-expand" type="button" onclick="event.stopPropagation();openChartModal('savings-target')" aria-label="Enlarge chart">⤢</button></div>
+                <div class="chart-wrap"><canvas id="chart-savings-target"></canvas><div class="chart-center"><strong>${savingsTarget>0?Math.round((savingsTotal/savingsTarget)*100)+"%":"Set target"}</strong><span>${savingsTarget>0?"of target":"in Settings"}</span></div></div>
+                <div class="chart-legend"><span class="chart-legend-item"><i class="chart-dot" style="background:#2676B6"></i>Saved: ${formatMoney(savingsTotal)}</span><span class="chart-legend-item"><i class="chart-dot" style="background:${currentTheme==="dark"?"#34445B":"#E2E8F0"}"></i>Target: ${formatMoney(savingsTarget)}</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Personal progress</h3>
+            <p class="muted small" style="margin:-7px 0 13px">Your goals and how far you have progressed. Select a doughnut to enlarge it.</p>
+            <div class="goal-chart-grid">${goalCards}</div>
+          </div>
+          <div class="panel">
+            <h3>Recent activity</h3>
+            ${recent.length ? recent.map(item=>`
+              <div class="activity-item">
+                <span>${escapeHtml(item.label)}<br><span class="muted small">${escapeHtml(item.detail)}</span></span>
+                <span class="muted small">${formatDate(item.date)}</span>
+              </div>`).join("") : '<div class="empty">Your recent activity will appear here.</div>'}
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <h3>Financial overview</h3>
+            <div class="activity-item"><span class="muted">Income</span><strong>${formatMoney(income)}</strong></div>
+            <div class="activity-item"><span class="muted">Expenses</span><strong>${formatMoney(expenses)}</strong></div>
+            <div class="activity-item"><span class="muted">Actual savings</span><strong>${formatMoney(savingsTotal)}</strong></div>
+            <div class="activity-item"><span class="muted">Net balance (income less expenses)</span><strong>${formatMoney(income-expenses)}</strong></div>
+            <div class="activity-item"><span class="muted">Active debt amounts</span><strong>${formatMoney(outstanding)}</strong></div>
+          </div>
+          <div class="panel">
+            <h3>Progress summary</h3>
+            <div class="activity-item"><span class="muted">Total goals</span><strong>${goals.length}</strong></div>
+            <div class="activity-item"><span class="muted">Completed goals</span><strong>${completedGoals}</strong></div>
+            <div class="activity-item"><span class="muted">Tasks recorded</span><strong>${tasks.length}</strong></div>
+          </div>
+          <div class="notice">Savings in the chart means contributions you have actually recorded. Unspent money is not counted as savings. Your records remain private to your account.</div>
+        </div>
+      </div>`;
+
+    if (typeof Chart === "undefined") throw new Error("The chart library could not load. Please check your internet connection and refresh.");
+    createDashboardChart("chart-savings-expenses",dashboardChartData["savings-expenses"]);
+    createDashboardChart("chart-savings-target",dashboardChartData["savings-target"]);
+    goals.forEach(goal=>{
+      const id="goal-"+String(goal.id).replace(/[^a-zA-Z0-9_-]/g,"");
+      createDashboardChart("chart-"+id,dashboardChartData[id]);
+    });
+  } catch(error) {
+    root.innerHTML = `<div class="panel"><h3>Dashboard could not load</h3><p class="error">${escapeHtml(error.message)}</p><button class="primary-btn" onclick="renderDashboard()">Try again</button></div>`;
+  }
+}
+
+function chartOptions(format="money",large=false) {
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#718096";
+  return {
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:large?"72%":"70%",
+    animation:{duration:450},
+    plugins:{
+      legend:{display:false},
+      tooltip:{enabled:true,callbacks:{
+        label:(context)=>{
+          const label=context.label||"";
+          const value=Number(context.raw||0);
+          return format==="percent" ? `${label}: ${value.toFixed(0)}%` : `${label}: ${formatMoney(value)}`;
+        }
+      }}
+    }
+  };
+}
+
+function createDashboardChart(canvasId,config,large=false) {
+  const canvas=document.getElementById(canvasId);
+  if (!canvas || !config || typeof Chart==="undefined") return;
+  const chart=new Chart(canvas,{type:"doughnut",data:{labels:config.labels,datasets:[{
+    data:config.values,
+    backgroundColor:config.colors,
+    borderColor:currentTheme==="dark"?"#182438":"#FFFFFF",
+    borderWidth:large?3:2,
+    hoverOffset:large?10:6,
+    borderRadius:large?5:3
+  }]},options:chartOptions(config.format,large)});
+  if (large) chartModalInstance=chart;
+  else dashboardChartInstances[canvasId]=chart;
+  return chart;
+}
+
+function openChartModal(chartId) {
+  const config=dashboardChartData[chartId];
+  if (!config) return;
+  document.getElementById("chartModalTitle").textContent=config.title;
+  document.getElementById("expandedChartCenter").textContent=config.centerValue;
+  document.getElementById("expandedChartCaption").textContent=config.centerLabel;
+  document.getElementById("expandedChartLegend").innerHTML=config.labels.map((label,index)=>{
+    const value=config.values[index]??0;
+    const shown=config.format==="percent"?`${Number(value).toFixed(0)}%`:formatMoney(value);
+    return `<span class="chart-legend-item"><i class="chart-dot" style="background:${config.colors[index]}"></i>${escapeHtml(label)}: ${shown}</span>`;
+  }).join("");
+  document.getElementById("chartModalBackdrop").classList.remove("hidden");
+  if (chartModalInstance) {chartModalInstance.destroy();chartModalInstance=null;}
+  createDashboardChart("expandedChart",config,true);
+  document.addEventListener("keydown",chartEscapeHandler);
+}
+
+function chartEscapeHandler(event) {
+  if (event.key==="Escape") closeChartModal();
+}
+
+function handleChartBackdrop(event) {
+  if (event.target.id==="chartModalBackdrop") closeChartModal();
+}
+
+function closeChartModal() {
+  document.getElementById("chartModalBackdrop").classList.add("hidden");
+  if (chartModalInstance) {chartModalInstance.destroy();chartModalInstance=null;}
+  document.removeEventListener("keydown",chartEscapeHandler);
+}
+
+/* -------------------------------------------------------
+   PURCHASE BUDGET
+------------------------------------------------------- */
+async function renderBudget() {
+  const root = document.getElementById("pageContent");
+  root.innerHTML = '<div class="loading">Loading your purchase plan...</div>';
+  try {
+    const {data,error} = await db.from("planned_purchases").select("*")
+      .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+    if (error) throw error;
+    currentRecords = data || [];
+    const planned = currentRecords.filter(x=>x.status!=="bought");
+    const bought = currentRecords.filter(x=>x.status==="bought");
+    const expected = currentRecords.reduce((sum,x)=>sum+(Number(x.quantity||0)*Number(x.expected_unit_price||0)),0);
+    const actual = bought.reduce((sum,x)=>sum+Number(x.actual_amount_paid||0),0);
+    const boughtExpected = bought.reduce((sum,x)=>sum+(Number(x.quantity||0)*Number(x.expected_unit_price||0)),0);
+    const difference = boughtExpected-actual;
+
+    root.innerHTML = `
+      <div class="page-heading">
+        <div><h1>My Budget</h1><p>Plan what you need to buy, then record the actual amount you pay.</p></div>
+        <button class="primary-btn" onclick="openBudgetItemModal()">＋ Add item</button>
+      </div>
+      <div class="budget-summary-grid">
+        <div class="budget-summary"><span>Planned purchases</span><strong>${planned.length}</strong></div>
+        <div class="budget-summary"><span>Expected total for all items</span><strong>${formatMoney(expected)}</strong></div>
+        <div class="budget-summary"><span>Actual amount spent</span><strong>${formatMoney(actual)}</strong></div>
+      </div>
+      <div class="panel">
+        <h3>Purchase list</h3>
+        ${currentRecords.length ? `<div class="table-wrap"><table>
+          <thead><tr><th>Item</th><th>Quantity</th><th>Expected unit price</th><th>Expected total</th><th>Actual paid</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>${currentRecords.map(item=>{
+            const itemExpected=Number(item.quantity||0)*Number(item.expected_unit_price||0);
+            return `<tr>
+              <td><strong>${escapeHtml(item.item_name)}</strong>${item.notes?`<br><span class="muted small">${escapeHtml(item.notes)}</span>`:""}</td>
+              <td>${Number(item.quantity||0).toLocaleString()}</td>
+              <td>${formatMoney(item.expected_unit_price)}</td>
+              <td>${formatMoney(itemExpected)}</td>
+              <td>${item.status==="bought"?formatMoney(item.actual_amount_paid):"—"}</td>
+              <td><span class="budget-status ${item.status==="bought"?"bought":""}">${item.status==="bought"?"Bought":"Planned"}</span></td>
+              <td><div class="budget-action">
+                ${item.status!=="bought"?`<button class="secondary-btn" onclick="markBudgetItemBought('${item.id}')">Mark bought</button>`:`<button class="secondary-btn" onclick="editBudgetPurchase('${item.id}')">Update purchase</button>`}
+                <button class="danger-btn" onclick="deleteBudgetItem('${item.id}')">Delete</button>
+              </div></td>
+            </tr>`;
+          }).join("")}</tbody></table></div>` : '<div class="empty">Your purchase plan is empty. Select Add item to plan your first purchase.</div>'}
+      </div>
+      <div class="panel">
+        <h3>Purchase summary</h3>
+        <div class="activity-item"><span class="muted">Expected value of bought items</span><strong>${formatMoney(boughtExpected)}</strong></div>
+        <div class="activity-item"><span class="muted">Actual amount paid</span><strong>${formatMoney(actual)}</strong></div>
+        <div class="activity-item"><span class="muted">Difference</span><strong class="${difference>=0?"success":"error"}">${difference>=0?"Saved ":"Over budget "}${formatMoney(Math.abs(difference))}</strong></div>
+        <p class="muted small" style="margin:12px 0 0">The difference compares the expected total of items marked Bought with the actual total you entered.</p>
+      </div>`;
+  } catch(error) {
+    root.innerHTML = `<div class="panel"><h3>Budget could not load</h3><p class="error">${escapeHtml(error.message)}</p><p class="muted small">If this is your first time using Budget, run the Budget table setup SQL supplied with this update in your Supabase SQL Editor.</p><button class="primary-btn" onclick="renderBudget()">Try again</button></div>`;
+  }
+}
+
+function openBudgetItemModal(item=null) {
+  editingRecord = item;
+  currentTable = "planned_purchases";
+  currentFields = [
+    {name:"item_name",type:"text",required:true},
+    {name:"quantity",type:"number",required:true,min:0.01},
+    {name:"expected_unit_price",type:"number",required:true,min:0},
+    {name:"notes",type:"textarea"}
+  ];
+  document.getElementById("modalTitle").textContent = item?"Edit planned item":"Add budget item";
+  document.getElementById("modalSave").textContent = item?"Save changes":"Add item";
+  document.getElementById("modalMessage").textContent = "";
+  document.getElementById("modalFields").innerHTML = `<div class="form-grid">
+    ${renderField({name:"item_name",label:"Item name",required:true},item?.item_name)}
+    ${renderField({name:"quantity",label:"Quantity",type:"number",required:true,min:0.01},item?.quantity??1)}
+    ${renderField({name:"expected_unit_price",label:"Expected unit price (MWK)",type:"number",required:true,min:0},item?.expected_unit_price)}
+    <div class="field span-2"><label>Notes (optional)</label><textarea name="notes">${escapeHtml(item?.notes||"")}</textarea></div>
+    <div class="field span-2 notice" id="budgetExpectedPreview">Expected total will be calculated from quantity × expected unit price.</div>
+  </div>`;
+  const form=document.getElementById("recordForm");
+  form.dataset.page="budget";
+  form.dataset.action="save-budget-item";
+  const updatePreview=()=>{
+    const q=Number(form.elements.quantity?.value||0);
+    const price=Number(form.elements.expected_unit_price?.value||0);
+    const preview=document.getElementById("budgetExpectedPreview");
+    if(preview) preview.textContent=`Expected total: ${formatMoney(q*price)}`;
+  };
+  form.elements.quantity.addEventListener("input",updatePreview);
+  form.elements.expected_unit_price.addEventListener("input",updatePreview);
+  updatePreview();
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+function markBudgetItemBought(id) {
+  const item=currentRecords.find(x=>x.id===id);
+  if(!item) return;
+  editingRecord=item;
+  currentTable="planned_purchases";
+  currentFields=[{name:"actual_amount_paid",type:"number",required:true,min:0},{name:"purchased_at",type:"date",required:true}];
+  document.getElementById("modalTitle").textContent="Mark item as bought";
+  document.getElementById("modalSave").textContent="Confirm purchase";
+  document.getElementById("modalMessage").textContent="";
+  document.getElementById("modalFields").innerHTML=`<div class="notice">${escapeHtml(item.item_name)} · Expected total: ${formatMoney(Number(item.quantity||0)*Number(item.expected_unit_price||0))}. Enter the actual total amount you paid.</div>
+    ${renderField({name:"actual_amount_paid",label:"Actual amount paid (MWK)",type:"number",required:true,min:0},"")}
+    ${renderField({name:"purchased_at",label:"Date bought",type:"date",required:true},new Date().toISOString().slice(0,10))}`;
+  const form=document.getElementById("recordForm");
+  form.dataset.page="budget";
+  form.dataset.action="mark-budget-bought";
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+function editBudgetPurchase(id) {
+  const item=currentRecords.find(x=>x.id===id);
+  if(!item) return;
+  editingRecord=item;
+  currentTable="planned_purchases";
+  currentFields=[{name:"actual_amount_paid",type:"number",required:true,min:0},{name:"purchased_at",type:"date",required:true}];
+  document.getElementById("modalTitle").textContent="Update purchase details";
+  document.getElementById("modalSave").textContent="Save purchase";
+  document.getElementById("modalMessage").textContent="";
+  document.getElementById("modalFields").innerHTML=`${renderField({name:"actual_amount_paid",label:"Actual amount paid (MWK)",type:"number",required:true,min:0},item.actual_amount_paid)}${renderField({name:"purchased_at",label:"Date bought",type:"date",required:true},item.purchased_at||new Date().toISOString().slice(0,10))}`;
+  const form=document.getElementById("recordForm");
+  form.dataset.page="budget";
+  form.dataset.action="mark-budget-bought";
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+async function deleteBudgetItem(id) {
+  if(!confirm("Delete this planned purchase?")) return;
+  const {error}=await db.from("planned_purchases").delete().eq("id",id).eq("user_id",currentUser.id);
+  if(error){alert(error.message);return;}
+  await renderBudget();
+}
+
+/* -------------------------------------------------------
+   GENERIC DATA MODULES
+------------------------------------------------------- */
+async function renderModule(page) {
+  const config = moduleConfig[page];
+  if (!config) return;
+
+  const root = document.getElementById("pageContent");
+  root.innerHTML = '<div class="loading">Loading records...</div>';
+
+  try {
+    const {data,error} = await db.from(config.table).select("*")
+      .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+    if (error) throw error;
+    currentRecords = data || [];
+
+    const extraActions = page === "savings"
+      ? '<button class="secondary-btn" onclick="openContributionModal()">＋ Add contribution</button>'
+      : page === "debts"
+      ? '<button class="secondary-btn" onclick="openDebtPaymentModal()">＋ Record repayment</button>'
+      : "";
+
+    root.innerHTML = `
+      <div class="page-heading">
+        <div><h1>${titles[page][0]}</h1><p>${titles[page][1]}</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${extraActions}
+          <button class="primary-btn" onclick="openRecordModal('${page}')">＋ Add ${config.singular}</button>
+        </div>
+      </div>
+      <div class="panel">
+        ${currentRecords.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                ${config.columns.map(col=>`<th>${escapeHtml(col.replaceAll("_"," "))}</th>`).join("")}
+                <th>Actions</th>
+              </tr></thead>
+              <tbody>
+                ${currentRecords.map(record=>`
+                  <tr>
+                    ${config.columns.map(col=>`<td>${displayValue(col,record[col])}</td>`).join("")}
+                    <td><div class="action-group">
+                      <button class="secondary-btn" onclick="editRecord('${page}','${record.id}')">Edit</button>
+                      <button class="danger-btn" onclick="deleteRecord('${page}','${record.id}')">Delete</button>
+                    </div></td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>` : `<div class="empty">No ${config.singular}s have been added yet.<br>Use the button above to create your first record.</div>`}
+      </div>
+      ${page==="savings" ? '<div class="panel"><h3>Savings contributions</h3><div id="contributionList" class="muted small">Loading contributions...</div></div>' : ""}
+      ${page==="debts" ? '<div class="panel"><h3>Debt repayments</h3><div id="debtPaymentList" class="muted small">Loading repayments...</div></div>' : ""}
+    `;
+
+    if (page==="savings") loadContributions();
+    if (page==="debts") loadDebtPayments();
+  } catch(error) {
+    root.innerHTML = `<div class="panel"><h3>Unable to load records</h3><p class="error">${escapeHtml(error.message)}</p><button class="primary-btn" onclick="navigate('${page}')">Try again</button></div>`;
+  }
+}
+
+function openRecordModal(page,record=null) {
+  const config = moduleConfig[page];
+  if (!config) return;
+  editingRecord = record;
+  currentTable = config.table;
+  currentFields = config.fields;
+  document.getElementById("modalTitle").textContent = record ? "Edit " + config.singular : "Add " + config.singular;
+  document.getElementById("modalSave").textContent = record ? "Save changes" : "Save record";
+  document.getElementById("modalMessage").textContent = "";
+
+  document.getElementById("modalFields").innerHTML = `
+    <div class="form-grid">
+      ${config.fields.map(field=>renderField(field,record?.[field.name])).join("")}
+    </div>`;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+  document.getElementById("recordForm").dataset.page = page;
+}
+
+function renderField(field,value) {
+  const type = field.type || "text";
+  const required = field.required ? "required" : "";
+  const min = field.min !== undefined ? `min="${field.min}"` : "";
+  const max = field.max !== undefined ? `max="${field.max}"` : "";
+  let input = "";
+
+  if (type==="select") {
+    input = `<select name="${field.name}" ${required}>
+      <option value="">Select...</option>
+      ${field.options.map(option=>{
+        const selected = String(value ?? field.default ?? "") === option ? "selected" : "";
+        return `<option value="${escapeHtml(option)}" ${selected}>${escapeHtml(option.replaceAll("_"," "))}</option>`;
+      }).join("")}
+    </select>`;
+  } else if (type==="textarea") {
+    input = `<textarea name="${field.name}" ${required}>${escapeHtml(value ?? "")}</textarea>`;
+  } else {
+    let fieldValue = value ?? field.default ?? "";
+    if (type==="datetime-local" && fieldValue) fieldValue = String(fieldValue).slice(0,16);
+    input = `<input type="${type}" name="${field.name}" value="${escapeHtml(fieldValue)}" ${required} ${min} ${max}>`;
+  }
+
+  return `<div class="field ${field.full ? "span-2":""}">
+    <label>${escapeHtml(field.label)}</label>${input}
+  </div>`;
+}
+
+document.getElementById("recordForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form = e.currentTarget;
+  const page = form.dataset.page;
+  const action = form.dataset.action || "";
+  const button = document.getElementById("modalSave");
+  const message = document.getElementById("modalMessage");
+  const values = Object.fromEntries(new FormData(form).entries());
+
+  if (action === "mark-budget-bought") {
+    e.preventDefault();
+    const actual_amount_paid=Number(values.actual_amount_paid);
+    if (!Number.isFinite(actual_amount_paid) || actual_amount_paid < 0) {
+      message.textContent="Enter a valid actual amount paid.";
+      message.className="message error";
+      return;
+    }
+    button.disabled=true;
+    button.textContent="Saving purchase...";
+    const {error}=await db.from("planned_purchases").update({
+      status:"bought",actual_amount_paid,purchased_at:values.purchased_at
+    }).eq("id",editingRecord.id).eq("user_id",currentUser.id);
+    button.disabled=false;
+    button.textContent="Confirm purchase";
+    if(error){message.textContent=error.message;message.className="message error";return;}
+    closeModal();
+    await navigate("budget");
+    return;
+  }
+
+  currentFields.forEach(field=>{
+    if (field.type==="number" && values[field.name] !== "") values[field.name] = Number(values[field.name]);
+    if (field.type==="select" && ["true","false"].includes(values[field.name])) values[field.name] = values[field.name] === "true";
+    if (values[field.name] === "") values[field.name] = null;
+  });
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+  message.textContent = "";
+
+  let query;
+  if (currentTable === "planned_purchases" && !editingRecord) values.status="planned";
+  if (editingRecord) {
+    query = db.from(currentTable).update(values)
+      .eq("id",editingRecord.id).eq("user_id",currentUser.id);
+  } else {
+    query = db.from(currentTable).insert({...values,user_id:currentUser.id});
+  }
+
+  const {error} = await query;
+  button.disabled = false;
+  button.textContent = editingRecord ? "Save changes" : "Save record";
+
+  if (error) {
+    message.textContent = error.message;
+    message.className = "message error";
+    return;
+  }
+
+  closeModal();
+  await navigate(page);
+});
+
+function editRecord(page,id) {
+  const record = currentRecords.find(x=>x.id===id);
+  if (record) openRecordModal(page,record);
+}
+
+async function deleteRecord(page,id) {
+  if (!confirm("Are you sure you want to delete this record?")) return;
+  const config = moduleConfig[page];
+  const {error} = await db.from(config.table).delete()
+    .eq("id",id).eq("user_id",currentUser.id);
+  if (error) {
+    alert("Could not delete record: " + error.message);
+    return;
+  }
+  await navigate(page);
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.add("hidden");
+  document.getElementById("recordForm").reset();
+  document.getElementById("recordForm").dataset.action="";
+  editingRecord = null;
+}
+
+/* -------------------------------------------------------
+   SAVINGS CONTRIBUTIONS
+------------------------------------------------------- */
+async function loadContributions() {
+  const target = document.getElementById("contributionList");
+  if (!target) return;
+
+  const {data,error} = await db.from("savings_contributions")
+    .select("id,amount,contribution_date,notes,savings_goal_id")
+    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+
+  if (error) {
+    target.textContent = error.message;
+    return;
+  }
+  if (!data?.length) {
+    target.textContent = "No contributions recorded yet.";
+    return;
+  }
+
+  const goals = currentRecords;
+  target.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Goal</th><th>Amount</th><th>Date</th><th>Notes</th><th></th></tr></thead>
+    <tbody>${data.map(item=>{
+      const goal = goals.find(g=>g.id===item.savings_goal_id);
+      return `<tr>
+        <td>${escapeHtml(goal?.title || "Savings goal")}</td>
+        <td>${formatMoney(item.amount)}</td>
+        <td>${formatDate(item.contribution_date)}</td>
+        <td>${escapeHtml(item.notes || "—")}</td>
+        <td><button class="danger-btn" onclick="deleteChildRecord('savings_contributions','${item.id}','savings')">Delete</button></td>
+      </tr>`;
+    }).join("")}</tbody></table></div>`;
+}
+
+async function openContributionModal() {
+  const goals = currentRecords;
+  if (!goals.length) {
+    alert("Please create a savings goal first.");
+    return;
+  }
+  editingRecord = null;
+  currentTable = "savings_contributions";
+  currentFields = [
+    {name:"savings_goal_id",label:"Savings goal",type:"select",options:goals.map(g=>g.id),required:true},
+    {name:"amount",label:"Contribution amount (MWK)",type:"number",required:true,min:0.01},
+    {name:"contribution_date",label:"Contribution date",type:"date",required:true},
+    {name:"notes",label:"Notes",type:"textarea"}
+  ];
+  document.getElementById("modalTitle").textContent = "Add savings contribution";
+  document.getElementById("modalSave").textContent = "Save contribution";
+  document.getElementById("modalMessage").textContent = "";
+  document.getElementById("modalFields").innerHTML = `
+    <div class="form-grid">
+      <div class="field span-2"><label>Savings goal</label>
+        <select name="savings_goal_id" required>
+          <option value="">Select goal...</option>
+          ${goals.map(g=>`<option value="${g.id}">${escapeHtml(g.title)}</option>`).join("")}
+        </select>
+      </div>
+      ${renderField({name:"amount",label:"Contribution amount (MWK)",type:"number",required:true,min:0.01},"")}
+      ${renderField({name:"contribution_date",label:"Contribution date",type:"date",required:true},new Date().toISOString().slice(0,10))}
+      <div class="field span-2"><label>Notes</label><textarea name="notes"></textarea></div>
+    </div>`;
+  document.getElementById("recordForm").dataset.page = "savings";
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+/* -------------------------------------------------------
+   DEBT REPAYMENTS
+------------------------------------------------------- */
+async function loadDebtPayments() {
+  const target = document.getElementById("debtPaymentList");
+  if (!target) return;
+  const {data,error} = await db.from("debt_payments")
+    .select("id,debt_id,amount,payment_date,notes")
+    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+
+  if (error) {
+    target.textContent = error.message;
+    return;
+  }
+  if (!data?.length) {
+    target.textContent = "No repayments recorded yet.";
+    return;
+  }
+
+  target.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Debt</th><th>Amount</th><th>Date</th><th>Notes</th><th></th></tr></thead>
+    <tbody>${data.map(item=>{
+      const debt = currentRecords.find(d=>d.id===item.debt_id);
+      return `<tr>
+        <td>${escapeHtml(debt?.title || "Debt record")}</td>
+        <td>${formatMoney(item.amount)}</td>
+        <td>${formatDate(item.payment_date)}</td>
+        <td>${escapeHtml(item.notes || "—")}</td>
+        <td><button class="danger-btn" onclick="deleteChildRecord('debt_payments','${item.id}','debts')">Delete</button></td>
+      </tr>`;
+    }).join("")}</tbody></table></div>`;
+}
+
+async function openDebtPaymentModal() {
+  const debts = currentRecords.filter(d=>d.status==="active");
+  if (!debts.length) {
+    alert("Please add an active debt record first.");
+    return;
+  }
+  editingRecord = null;
+  currentTable = "debt_payments";
+  currentFields = [];
+  document.getElementById("modalTitle").textContent = "Record debt repayment";
+  document.getElementById("modalSave").textContent = "Save repayment";
+  document.getElementById("modalMessage").textContent = "";
+  document.getElementById("modalFields").innerHTML = `
+    <div class="form-grid">
+      <div class="field span-2"><label>Debt record</label>
+        <select name="debt_id" required>
+          <option value="">Select debt...</option>
+          ${debts.map(d=>`<option value="${d.id}">${escapeHtml(d.title)} — ${formatMoney(d.original_amount)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field"><label>Payment amount (MWK)</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+      <div class="field"><label>Payment date</label><input name="payment_date" type="date" value="${new Date().toISOString().slice(0,10)}" required></div>
+      <div class="field span-2"><label>Notes</label><textarea name="notes"></textarea></div>
+    </div>`;
+  document.getElementById("recordForm").dataset.page = "debts";
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+
+async function deleteChildRecord(table,id,page) {
+  if (!confirm("Delete this record?")) return;
+  const {error} = await db.from(table).delete().eq("id",id).eq("user_id",currentUser.id);
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  await navigate(page);
+}
+
+/* -------------------------------------------------------
+   HANDLE CONTRIBUTION AND REPAYMENT FORM SUBMISSIONS
+------------------------------------------------------- */
+const standardRecordSubmit = document.getElementById("recordForm").onsubmit;
+
+document.getElementById("recordForm").addEventListener("submit",async e=>{
+  const table = currentTable;
+  if (table !== "savings_contributions" && table !== "debt_payments") return;
+  if (currentTable === "savings_contributions" || currentTable === "debt_payments") return;
+  e.preventDefault();
+
+  const form = e.currentTarget;
+  const button = document.getElementById("modalSave");
+  const message = document.getElementById("modalMessage");
+  const values = Object.fromEntries(new FormData(form).entries());
+
+  ["amount"].forEach(key=>{
+    if (values[key] !== undefined) values[key] = Number(values[key]);
+  });
+  Object.keys(values).forEach(key=>{
+    if (values[key] === "") values[key] = null;
+  });
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+  const {error} = await db.from(table).insert({...values,user_id:currentUser.id});
+  button.disabled = false;
+  button.textContent = table === "savings_contributions" ? "Save contribution" : "Save repayment";
+
+  if (error) {
+    message.textContent = error.message;
+    message.className = "message error";
+    return;
+  }
+  closeModal();
+  await navigate(table==="savings_contributions" ? "savings" : "debts");
+});
+
+/* -------------------------------------------------------
+   DOCUMENTS - PRIVATE SUPABASE STORAGE
+------------------------------------------------------- */
+async function renderDocuments() {
+  const root = document.getElementById("pageContent");
+  root.innerHTML = '<div class="loading">Loading documents...</div>';
+
+  const {data,error} = await db.from("documents").select("*")
+    .eq("user_id",currentUser.id).order("uploaded_at",{ascending:false});
+
+  if (error) {
+    root.innerHTML = `<div class="panel"><p class="error">${escapeHtml(error.message)}</p></div>`;
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="page-heading">
+      <div><h1>My Documents</h1><p>Upload and manage your private files.</p></div>
+      <button class="primary-btn" onclick="document.getElementById('documentUpload').click()">＋ Upload document</button>
+      <input id="documentUpload" type="file" class="hidden" onchange="uploadDocument(this.files[0])">
+    </div>
+    <div class="notice">Your documents are stored in a private storage bucket. Downloads use temporary signed links. Only your account should be able to access your files.</div>
+    <div class="panel">
+      ${data?.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>File name</th><th>Category</th><th>File size</th><th>Uploaded</th><th>Actions</th></tr></thead>
+        <tbody>${data.map(file=>`
+          <tr>
+            <td>${escapeHtml(file.file_name)}</td>
+            <td>${escapeHtml(file.category || "—")}</td>
+            <td>${(Number(file.file_size||0)/1024).toFixed(1)} KB</td>
+            <td>${formatDate(file.uploaded_at)}</td>
+            <td><div class="action-group">
+              <button class="secondary-btn" onclick="downloadDocument('${file.id}')">Download</button>
+              <button class="danger-btn" onclick="deleteDocument('${file.id}')">Delete</button>
+            </div></td>
+          </tr>`).join("")}</tbody></table></div>`
+        : '<div class="empty">You have not uploaded any documents yet.</div>'}
+    </div>`;
+}
+
+async function uploadDocument(file) {
+  if (!file || !currentUser) return;
+  const category = prompt("Enter a category for this document (optional):") || "";
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = `${currentUser.id}/${Date.now()}_${safeName}`;
+
+  const {error:uploadError} = await db.storage.from("mlifeos-documents").upload(path,file,{
+    cacheControl:"3600",upsert:false
+  });
+  if (uploadError) {
+    alert("Upload failed: " + uploadError.message);
+    return;
+  }
+
+  const {error:insertError} = await db.from("documents").insert({
+    user_id:currentUser.id,
+    file_name:file.name,
+    storage_path:path,
+    file_type:file.type || "application/octet-stream",
+    file_size:file.size,
+    category
+  });
+
+  if (insertError) {
+    await db.storage.from("mlifeos-documents").remove([path]);
+    alert("The file uploaded but its record could not be saved: " + insertError.message);
+    return;
+  }
+  await renderDocuments();
+}
+
+async function downloadDocument(id) {
+  const {data:record,error} = await db.from("documents").select("storage_path,file_name")
+    .eq("id",id).eq("user_id",currentUser.id).single();
+  if (error || !record) {
+    alert("Document record could not be found.");
+    return;
+  }
+  const {data,error:downloadError} = await db.storage.from("mlifeos-documents")
+    .createSignedUrl(record.storage_path,60);
+  if (downloadError) {
+    alert("Download failed: " + downloadError.message);
+    return;
+  }
+  window.open(data.signedUrl,"_blank");
+}
+
+async function deleteDocument(id) {
+  if (!confirm("Delete this document permanently?")) return;
+  const {data:record,error} = await db.from("documents").select("storage_path")
+    .eq("id",id).eq("user_id",currentUser.id).single();
+  if (error || !record) {
+    alert("Document could not be found.");
+    return;
+  }
+  const {error:storageError} = await db.storage.from("mlifeos-documents").remove([record.storage_path]);
+  if (storageError) {
+    alert("Could not remove the stored file: " + storageError.message);
+    return;
+  }
+  const {error:deleteError} = await db.from("documents").delete()
+    .eq("id",id).eq("user_id",currentUser.id);
+  if (deleteError) {
+    alert(deleteError.message);
+    return;
+  }
+  await renderDocuments();
+}
+
+/* -------------------------------------------------------
+   PROFILE
+------------------------------------------------------- */
+async function renderProfile() {
+  const root = document.getElementById("pageContent");
+  root.innerHTML = `
+    <div class="page-heading"><div><h1>My Profile</h1><p>Your account information.</p></div></div>
+    <div class="panel profile-card">
+      <form id="profileForm">
+        <div class="field"><label>Full name</label><input id="profileName" value="${escapeHtml(currentProfile.full_name)}" required></div>
+        <div class="field"><label>Email address</label><input value="${escapeHtml(currentProfile.email)}" disabled></div>
+        <div class="field"><label>Account type</label><input value="${escapeHtml(currentProfile.role)}" disabled></div>
+        <div class="field"><label>Account status</label><input value="${escapeHtml(currentProfile.account_status)}" disabled></div>
+        <button class="primary-btn" type="submit">Update profile</button>
+        <div id="profileMessage" class="message"></div>
+      </form>
+    </div>`;
+
+  document.getElementById("profileForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const full_name = document.getElementById("profileName").value.trim();
+    const {error} = await db.from("profiles").update({full_name})
+      .eq("user_id",currentUser.id);
+    if (error) {
+      setMessage("profileMessage",error.message);
+      return;
+    }
+    currentProfile.full_name = full_name;
+    document.getElementById("userChip").textContent = full_name;
+    setMessage("profileMessage","Your profile has been updated.","success");
+  });
+}
+
+/* -------------------------------------------------------
+   SETTINGS
+------------------------------------------------------- */
+async function renderSettings() {
+  const root = document.getElementById("pageContent");
+  const {data,error} = await db.from("user_settings").select("*")
+    .eq("user_id",currentUser.id).maybeSingle();
+  if (error) {
+    root.innerHTML = `<div class="panel"><p class="error">${escapeHtml(error.message)}</p></div>`;
+    return;
+  }
+
+  root.innerHTML = `
+    <div class="page-heading"><div><h1>Settings</h1><p>Control how MLifeOS works for you.</p></div></div>
+    <div class="panel profile-card">
+      <h3>Appearance</h3>
+      <div class="field">
+        <label>Theme</label>
+        <select id="settingTheme">
+          <option value="light" ${currentTheme==="light"?"selected":""}>Light mode</option>
+          <option value="dark" ${currentTheme==="dark"?"selected":""}>Dark mode</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Currency</label>
+        <select id="settingCurrency">
+          ${["MWK","USD","ZAR","GBP","EUR"].map(c=>`<option value="${c}" ${(data?.currency||"MWK")===c?"selected":""}>${c}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label>Time zone</label>
+        <select id="settingTimezone">
+          ${["Africa/Blantyre","Africa/Johannesburg","Africa/Nairobi","UTC","Europe/London"].map(t=>`<option value="${t}" ${(data?.timezone||"Africa/Blantyre")===t?"selected":""}>${t}</option>`).join("")}
+        </select>
+      </div>
+      <div class="field">
+        <label for="settingSavingsTarget">Overall savings target (MWK)</label>
+        <input id="settingSavingsTarget" type="number" min="0" step="0.01" value="${Number(data?.savings_target_amount||0)}" placeholder="e.g. 1000000">
+        <p class="muted small" style="margin-top:6px">This target powers the Savings Target doughnut on your dashboard. Your progress is calculated from actual savings contributions.</p>
+      </div>
+      <button class="primary-btn" onclick="saveSettings()">Save settings</button>
+      <div id="settingsMessage" class="message"></div>
+    </div>
+    <div class="panel profile-card">
+      <h3>Account security</h3>
+      <p class="muted small">Your account is protected by Supabase authentication and database access policies. Never share your password with anyone.</p>
+      <button class="secondary-btn" onclick="changePassword()">Change password</button>
+    </div>`;
+
+  document.getElementById("settingTheme").addEventListener("change",e=>{
+    applyTheme(e.target.value);
+  });
+}
+
+async function saveSettings() {
+  const theme = document.getElementById("settingTheme").value;
+  const currency = document.getElementById("settingCurrency").value;
+  const timezone = document.getElementById("settingTimezone").value;
+  const targetInput = document.getElementById("settingSavingsTarget");
+  const savings_target_amount = Number(targetInput.value||0);
+
+  if (!Number.isFinite(savings_target_amount) || savings_target_amount < 0) {
+    setMessage("settingsMessage","Please enter a valid savings target of zero or more.");
+    return;
+  }
+
+  applyTheme(theme);
+  const {error} = await db.from("user_settings").upsert({
+    user_id:currentUser.id,theme,currency,timezone,savings_target_amount
+  },{onConflict:"user_id"});
+
+  if (error) setMessage("settingsMessage",error.message);
+  else {
+    setMessage("settingsMessage","Your settings and savings target have been saved.","success");
+    if (currentPage==="settings") {
+      // Keep the settings screen open; the dashboard will use the new target next time it is opened.
+    }
+  }
+}
+
+async function changePassword() {
+  const password = prompt("Enter your new password (at least 6 characters):");
+  if (!password) return;
+  if (password.length < 6) {
+    alert("Your password must contain at least 6 characters.");
+    return;
+  }
+  const {error} = await db.auth.updateUser({password});
+  alert(error ? error.message : "Your password has been updated.");
+}
+
+/* -------------------------------------------------------
+   START APPLICATION
+------------------------------------------------------- */
+initialise();
+</script>
+</body>
+</html>
