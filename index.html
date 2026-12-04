@@ -1220,6 +1220,7 @@ const standardRecordSubmit = document.getElementById("recordForm").onsubmit;
 document.getElementById("recordForm").addEventListener("submit",async e=>{
   const table = currentTable;
   if (table !== "savings_contributions" && table !== "debt_payments") return;
+  if (currentTable === "savings_contributions" || currentTable === "debt_payments") return;
   e.preventDefault();
 
   const form = e.currentTarget;
