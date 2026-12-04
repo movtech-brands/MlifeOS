@@ -5,16 +5,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111A91">
-<title>MLifeOS | Login</title>
+<title>MLifeOS V4</title>
 
 <style>
 :root {
     --royal: #111A91;
     --ocean: #2676B6;
     --deep: #063D65;
+}
+
+:root,
+[data-theme="light"] {
+    --bg: #F5F7FC;
+    --surface: #FFFFFF;
     --ink: #17233B;
     --muted: #718096;
     --border: #E2E8F0;
+    --input-bg: #FFFFFF;
+    --shadow: rgba(17,26,145,.07);
+}
+
+[data-theme="dark"] {
+    --bg: #101827;
+    --surface: #182438;
+    --ink: #F1F5F9;
+    --muted: #A0AEC0;
+    --border: #34445B;
+    --input-bg: #111D30;
+    --shadow: rgba(0,0,0,.25);
 }
 
 * {
@@ -28,17 +46,30 @@ body {
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: #F5F7FC;
-    font-family: Arial, sans-serif;
+    background: var(--bg);
     color: var(--ink);
+    font-family: Arial, sans-serif;
+    transition: background .25s, color .25s;
 }
 
 .container {
     width: 100%;
     max-width: 390px;
+    position: relative;
 }
 
-/* LOGO */
+.theme-button {
+    position: absolute;
+    top: -55px;
+    right: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 10px 14px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 13px;
+}
 
 .logo-area {
     text-align: center;
@@ -58,7 +89,7 @@ body {
     gap: 10px;
     font-size: 27px;
     font-weight: 800;
-    color: var(--royal);
+    color: var(--ocean);
 }
 
 .logo-symbol {
@@ -68,26 +99,19 @@ body {
     display: grid;
     place-items: center;
     color: white;
-    background: linear-gradient(
-        145deg,
-        var(--ocean),
-        var(--royal),
-        var(--deep)
-    );
+    background: linear-gradient(145deg,var(--ocean),var(--royal),var(--deep));
 }
 
 .hidden {
     display: none !important;
 }
 
-/* LOGIN CARD */
-
 .login-card {
-    background: white;
+    background: var(--surface);
     padding: 32px 27px;
     border-radius: 18px;
     border: 1px solid var(--border);
-    box-shadow: 0 12px 40px rgba(17, 26, 145, 0.07);
+    box-shadow: 0 12px 40px var(--shadow);
 }
 
 h2 {
@@ -106,6 +130,7 @@ label {
     margin-bottom: 8px;
     font-size: 13px;
     font-weight: bold;
+    color: var(--ink);
 }
 
 input {
@@ -115,11 +140,17 @@ input {
     border-radius: 9px;
     font-size: 14px;
     outline: none;
+    background: var(--input-bg);
+    color: var(--ink);
+}
+
+input::placeholder {
+    color: var(--muted);
 }
 
 input:focus {
     border-color: var(--ocean);
-    box-shadow: 0 0 0 3px rgba(38, 118, 182, 0.1);
+    box-shadow: 0 0 0 3px rgba(38,118,182,.15);
 }
 
 .submit-btn {
@@ -127,11 +158,7 @@ input:focus {
     padding: 14px;
     border: none;
     border-radius: 9px;
-    background: linear-gradient(
-        100deg,
-        var(--royal),
-        var(--ocean)
-    );
+    background: linear-gradient(100deg,var(--royal),var(--ocean));
     color: white;
     font-size: 15px;
     font-weight: bold;
@@ -140,7 +167,7 @@ input:focus {
 }
 
 .submit-btn:disabled {
-    opacity: 0.65;
+    opacity: .65;
     cursor: wait;
 }
 
@@ -154,7 +181,7 @@ input:focus {
 .switch button {
     border: none;
     background: none;
-    color: var(--royal);
+    color: var(--ocean);
     font-weight: bold;
     cursor: pointer;
     font-size: 13px;
@@ -183,7 +210,38 @@ input:focus {
     color: #147D52;
 }
 
-@media(max-width: 450px) {
+/* TEMPORARY DASHBOARD */
+
+.dashboard {
+    width: min(500px, 100%);
+    margin: auto;
+    padding: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 12px 40px var(--shadow);
+}
+
+.dashboard h2 {
+    color: var(--ocean);
+}
+
+.dashboard p {
+    color: var(--muted);
+}
+
+.logout-button {
+    background: var(--royal);
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+@media(max-width:450px) {
     .login-card {
         padding: 28px 21px;
     }
@@ -193,10 +251,14 @@ input:focus {
 
 <body>
 
-<div class="container">
+<div class="container" id="app">
 
-    <!-- LOGO -->
-    <div class="logo-area">
+    <button type="button" class="theme-button"
+            id="themeButton">
+        🌙 Dark mode
+    </button>
+
+    <div class="logo-area" id="logoArea">
 
         <img
             src="assets/images/mlifeos-logo.jpg"
@@ -215,8 +277,7 @@ input:focus {
 
     </div>
 
-    <!-- LOGIN FORM -->
-    <div class="login-card">
+    <div class="login-card" id="loginCard">
 
         <h2 id="formTitle">Log in</h2>
 
@@ -266,11 +327,8 @@ input:focus {
                 >
             </div>
 
-            <button
-                type="submit"
-                id="submitButton"
-                class="submit-btn"
-            >
+            <button type="submit" id="submitButton"
+                    class="submit-btn">
                 Log in
             </button>
 
@@ -292,7 +350,7 @@ input:focus {
 <script>
 
 // =====================================
-// MLIFEOS V4 SUPABASE CONFIGURATION
+// SUPABASE CONFIGURATION
 // =====================================
 
 const SUPABASE_URL =
@@ -300,6 +358,14 @@ const SUPABASE_URL =
 
 const SUPABASE_KEY =
 "sb_publishable_GjxSpxz-VamYdm42oWbQRg_VNCL9SkT";
+
+if (!window.supabase) {
+    document.getElementById("message").textContent =
+        "Unable to connect. Check your internet connection.";
+    document.getElementById("message").className =
+        "message show error";
+    throw new Error("Supabase library unavailable");
+}
 
 const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -324,23 +390,104 @@ const submitButton = document.getElementById("submitButton");
 const switchArea = document.getElementById("switchArea");
 
 let currentMode = "login";
+let currentUser = null;
+
+// =====================================
+// THEME MANAGEMENT
+// =====================================
+
+function getSavedTheme() {
+    return localStorage.getItem("mlifeos_theme") || "light";
+}
+
+function applyTheme(theme) {
+
+    if (!["light", "dark"].includes(theme)) {
+        theme = "light";
+    }
+
+    document.documentElement.setAttribute("data-theme", theme);
+
+    localStorage.setItem("mlifeos_theme", theme);
+
+    document.querySelector('meta[name="theme-color"]')
+        .setAttribute(
+            "content",
+            theme === "dark" ? "#101827" : "#111A91"
+        );
+
+    document.getElementById("themeButton").textContent =
+        theme === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
+
+}
+
+document.getElementById("themeButton")
+    .addEventListener("click", async () => {
+
+        const nextTheme =
+            getSavedTheme() === "dark" ? "light" : "dark";
+
+        applyTheme(nextTheme);
+
+        if (currentUser) {
+            await saveTheme(nextTheme);
+        }
+
+    });
+
+async function saveTheme(theme) {
+
+    if (!currentUser) return;
+
+    const { error } = await supabaseClient
+        .from("user_settings")
+        .upsert(
+            {
+                user_id: currentUser.id,
+                theme: theme
+            },
+            {
+                onConflict: "user_id"
+            }
+        );
+
+    if (error) {
+        console.error("Theme preference could not be saved:", error.message);
+    }
+
+}
+
+async function loadTheme(user) {
+
+    const { data, error } = await supabaseClient
+        .from("user_settings")
+        .select("theme")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (!error && data && data.theme) {
+        applyTheme(data.theme);
+    } else {
+        applyTheme(getSavedTheme());
+    }
+
+}
+
+// Apply saved theme immediately.
+applyTheme(getSavedTheme());
 
 // =====================================
 // MESSAGE DISPLAY
 // =====================================
 
 function showMessage(text, type = "error") {
-
     message.textContent = text;
     message.className = "message show " + type;
-
 }
 
 function clearMessage() {
-
     message.textContent = "";
     message.className = "message";
-
 }
 
 // =====================================
@@ -350,7 +497,6 @@ function clearMessage() {
 function setMode(mode) {
 
     currentMode = mode;
-
     clearMessage();
 
     const registering = mode === "register";
@@ -365,6 +511,9 @@ function setMode(mode) {
 
     document.getElementById("confirmPassword").required =
         registering;
+
+    document.getElementById("password").autocomplete =
+        registering ? "new-password" : "current-password";
 
     title.textContent = registering
         ? "Create account"
@@ -382,19 +531,17 @@ function setMode(mode) {
             : "Don't have an account? "
     );
 
-    const switchButton = document.createElement("button");
+    const button = document.createElement("button");
 
-    switchButton.type = "button";
+    button.type = "button";
 
-    switchButton.textContent = registering
-        ? "Log in"
-        : "Create account";
+    button.textContent = registering ? "Log in" : "Create account";
 
-    switchButton.addEventListener("click", () => {
+    button.addEventListener("click", () => {
         setMode(registering ? "login" : "register");
     });
 
-    switchArea.append(text, switchButton);
+    switchArea.append(text, button);
 
 }
 
@@ -414,13 +561,8 @@ async function openDashboard(user) {
         .maybeSingle();
 
     if (error || !data) {
-
-        showMessage(
-            "Unable to load your profile. Please try again."
-        );
-
+        showMessage("Unable to load your profile. Please try again.");
         return;
-
     }
 
     if (data.account_status !== "active") {
@@ -432,24 +574,17 @@ async function openDashboard(user) {
         );
 
         return;
-
     }
 
-    // Temporary dashboard until the full dashboards are built.
+    currentUser = user;
+
+    await loadTheme(user);
 
     const dashboard = document.createElement("main");
-
-    dashboard.style.cssText = `
-        width:min(420px,92%);
-        margin:auto;
-        text-align:center;
-        font-family:Arial,sans-serif;
-        padding:35px 0;
-    `;
+    dashboard.className = "dashboard";
 
     const brand = document.createElement("h2");
     brand.textContent = "MLifeOS";
-    brand.style.color = "#111A91";
 
     const greeting = document.createElement("h3");
     greeting.textContent =
@@ -461,31 +596,29 @@ async function openDashboard(user) {
             ? "Administrator account"
             : "Personal workspace";
 
+    const info = document.createElement("p");
+    info.textContent = "Your personal workspace is ready.";
+
     const logout = document.createElement("button");
+    logout.className = "logout-button";
     logout.textContent = "Log out";
-    logout.style.cssText = `
-        background:#111A91;
-        color:white;
-        border:0;
-        padding:12px 25px;
-        border-radius:9px;
-        font-weight:bold;
-        margin-top:15px;
-    `;
 
     logout.addEventListener("click", async () => {
+
         const { error } = await supabaseClient.auth.signOut();
 
         if (error) {
             alert(error.message);
         } else {
+            currentUser = null;
             location.reload();
         }
+
     });
 
-    dashboard.append(brand, greeting, role, logout);
+    dashboard.append(brand, greeting, role, info, logout);
 
-    document.body.replaceChildren(dashboard);
+    document.getElementById("app").replaceChildren(dashboard);
 
 }
 
@@ -560,7 +693,8 @@ form.addEventListener("submit", async (event) => {
                 setMode("login");
 
                 showMessage(
-                    "Account created, but automatic login was not returned. Check that email confirmation is disabled in Supabase."
+                    "Account created, but automatic login was not returned. Check that email confirmation is disabled.",
+                    "success"
                 );
 
             }
@@ -578,9 +712,7 @@ form.addEventListener("submit", async (event) => {
             if (error) throw error;
 
             if (data.user) {
-
                 await openDashboard(data.user);
-
             }
 
         }
@@ -608,23 +740,11 @@ form.addEventListener("submit", async (event) => {
 
 async function initialise() {
 
-    if (!window.supabase) {
-
-        showMessage(
-            "Unable to connect. Check your internet connection."
-        );
-
-        return;
-
-    }
-
     const { data, error } =
         await supabaseClient.auth.getSession();
 
     if (!error && data.session?.user) {
-
         await openDashboard(data.session.user);
-
     }
 
 }
